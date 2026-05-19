@@ -1,59 +1,55 @@
-# AcademicFrontend
+🌐 Academic Frontend — Angular 17
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.10.
+Interface utilisateur du Système d'Information Académique Distribué
 
-## Development server
+![Angular](https://img.shields.io/badge/Angular-17-red?style=flat-square&logo=angular)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple?style=flat-square&logo=bootstrap)
 
-To start a local development server, run:
+---
+
+📌 Description
+
+Interface web Angular 17 pour le 
+[Système d'Information Académique Distribué](https://github.com/Alexandre3004/academic-system-microservices).
+
+---
+
+🖥️ Pages disponibles
+
+| Page | Description |
+|---|---|
+| Accueil | Dashboard avec architecture microservices |
+| Départements | CRUD des départements |
+| Enseignants | Gestion + affectation aux départements |
+| Cours | Gestion + affectation des enseignants |
+| Infrastructure | Bâtiments, étages et salles |
+| Planning | Emplois du temps avec détection de conflits |
+| Étudiants | Gestion complète des étudiants |
+| Groupes | Groupes TD/TP + gestion des membres |
+| Paiements | Frais, tranches, paiements et état financier |
+
+---
+
+🚀 Installation
 
 ```bash
+# Cloner le projet
+git clone https://github.com/Alexandre3004/academic-frontend.git
+
+# Installer les dépendances
+npm install
+
+# Lancer le serveur de développement
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+> ⚠️ Le backend doit être démarré avant de lancer le frontend.
+> Voir : [academic-system-microservices](https://github.com/Alexandre3004/academic-system-microservices)
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+👤 Auteur
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**ADJRA Kokou Alexandre-le-grand**  
+Master 1 Cybersécurité — ESI-DGI, UCAO-UUT Togo · 2026
