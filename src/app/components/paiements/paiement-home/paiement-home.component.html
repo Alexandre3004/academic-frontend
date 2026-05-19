@@ -1,0 +1,292 @@
+<div class="container">
+  <h2 class="mb-4"><i class="bi bi-cash-stack me-2 text-primary"></i>Gestion des Paiements</h2>
+
+  <div *ngIf="succes" class="alert alert-success alert-dismissible">
+    {{ succes }}<button type="button" class="btn-close" (click)="succes=''"></button>
+  </div>
+  <div *ngIf="erreur" class="alert alert-danger alert-dismissible">
+    {{ erreur }}<button type="button" class="btn-close" (click)="erreur=''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab==='frais'" (click)="activeTab='frais'">
+        <i class="bi bi-receipt me-1"></i>Frais de scolarité
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab==='tranches'" (click)="activeTab='tranches'">
+        <i class="bi bi-calendar-range me-1"></i>Tranches
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab==='paiements'" (click)="activeTab='paiements'">
+        <i class="bi bi-cash me-1"></i>Enregistrer paiement
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab==='etat'" (click)="activeTab='etat'">
+        <i class="bi bi-bar-chart me-1"></i>État financier
+      </button>
+    </li>
+  </ul>
+
+  <!-- ── TAB FRAIS ── -->
+  <div *ngIf="activeTab==='frais'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5>Frais de scolarité définis</h5>
+      <button class="btn btn-primary" (click)="showFraisForm=!showFraisForm">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau
+      </button>
+    </div>
+    <div *ngIf="showFraisForm" class="card mb-3 border-primary">
+      <div class="card-header bg-primary text-white">Définir des frais</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Année académique *</label>
+            <input type="text" class="form-control" [(ngModel)]="fraisForm.anneeAcademique" placeholder="2024-2025">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Niveau *</label>
+            <input type="text" class="form-control" [(ngModel)]="fraisForm.niveau" placeholder="Master 1">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Montant total (FCFA) *</label>
+            <input type="number" class="form-control" [(ngModel)]="fraisForm.montantTotal">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Description</label>
+            <input type="text" class="form-control" [(ngModel)]="fraisForm.description">
+          </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-success" (click)="saveFrais()"><i class="bi bi-save me-1"></i>Créer</button>
+          <button class="btn btn-secondary" (click)="showFraisForm=false">Annuler</button>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <table class="table table-hover mb-0">
+        <thead class="table-primary">
+          <tr><th>ID</th><th>Niveau</th><th>Année</th><th>Montant total</th><th>Tranches</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let f of frais">
+            <td><span class="badge bg-primary">{{ f.id }}</span></td>
+            <td class="fw-bold">{{ f.niveau }}</td>
+            <td>{{ f.anneeAcademique }}</td>
+            <td>{{ f.montantTotal | number }} FCFA</td>
+            <td><span class="badge bg-secondary">{{ tranchesParFrais(f.id!).length }} tranche(s)</span></td>
+          </tr>
+          <tr *ngIf="frais.length===0">
+            <td colspan="5" class="text-center text-muted py-4">
+              <i class="bi bi-inbox d-block fs-3 mb-2"></i>Aucun frais défini
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB TRANCHES ── -->
+  <div *ngIf="activeTab==='tranches'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5>Tranches de paiement</h5>
+      <button class="btn btn-primary" (click)="showTrancheForm=!showTrancheForm">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle tranche
+      </button>
+    </div>
+    <div *ngIf="showTrancheForm" class="card mb-3 border-primary">
+      <div class="card-header bg-primary text-white">Créer une tranche</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Frais de scolarité *</label>
+            <select class="form-select" [(ngModel)]="trancheForm.fraisScolariteId">
+              <option value="0">-- Choisir --</option>
+              <option *ngFor="let f of frais" [value]="f.id">
+                {{ f.niveau }} — {{ f.anneeAcademique }} (ID: {{ f.id }})
+              </option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-bold">Numéro *</label>
+            <input type="number" class="form-control" [(ngModel)]="trancheForm.numero" min="1">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Montant dû (FCFA) *</label>
+            <input type="number" class="form-control" [(ngModel)]="trancheForm.montantDu">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-bold">Date échéance *</label>
+            <input type="date" class="form-control" [(ngModel)]="trancheForm.dateEcheance">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-bold">Description</label>
+            <input type="text" class="form-control" [(ngModel)]="trancheForm.description" placeholder="1ère tranche">
+          </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-success" (click)="saveTranche()"><i class="bi bi-save me-1"></i>Créer</button>
+          <button class="btn btn-secondary" (click)="showTrancheForm=false">Annuler</button>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <table class="table table-hover mb-0">
+        <thead class="table-primary">
+          <tr><th>ID</th><th>Frais</th><th>Tranche</th><th>Montant dû</th><th>Échéance</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of tranches">
+            <td><span class="badge bg-primary">{{ t.id }}</span></td>
+            <td>{{ getFraisLabel(t.fraisScolariteId) }}</td>
+            <td><span class="badge bg-info text-dark">Tranche {{ t.numero }}</span></td>
+            <td class="fw-bold">{{ t.montantDu | number }} FCFA</td>
+            <td>{{ t.dateEcheance }}</td>
+            <td>{{ t.description || '—' }}</td>
+          </tr>
+          <tr *ngIf="tranches.length===0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox d-block fs-3 mb-2"></i>Aucune tranche définie
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB PAIEMENTS ── -->
+  <div *ngIf="activeTab==='paiements'">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">Enregistrer un paiement</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-bold">ID Étudiant *</label>
+            <input type="number" class="form-control" [(ngModel)]="paiementForm.etudiantId" placeholder="Ex: 1">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Tranche *</label>
+            <select class="form-select" [(ngModel)]="paiementForm.trancheId">
+              <option value="0">-- Choisir une tranche --</option>
+              <option *ngFor="let t of tranches" [value]="t.id">
+                Tranche {{ t.numero }} — {{ getFraisLabel(t.fraisScolariteId) }} ({{ t.montantDu | number }} FCFA)
+              </option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Montant (FCFA) *</label>
+            <input type="number" class="form-control" [(ngModel)]="paiementForm.montantPaye">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Mode de paiement</label>
+            <select class="form-select" [(ngModel)]="paiementForm.modePaiement">
+              <option value="ESPECES">Espèces</option>
+              <option value="VIREMENT">Virement</option>
+              <option value="MOBILE_MONEY">Mobile Money</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-success" (click)="savePaiement()">
+            <i class="bi bi-save me-1"></i>Enregistrer le paiement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB ÉTAT FINANCIER ── -->
+  <div *ngIf="activeTab==='etat'">
+    <div class="card border-success mb-4">
+      <div class="card-header bg-success text-white">
+        <i class="bi bi-search me-2"></i>Consulter l'état financier
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label fw-bold">ID Étudiant</label>
+            <input type="number" class="form-control" [(ngModel)]="searchEtudiantId" placeholder="Ex: 1">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Frais de scolarité</label>
+            <select class="form-select" [(ngModel)]="searchFraisId">
+              <option [value]="null">-- Choisir --</option>
+              <option *ngFor="let f of frais" [value]="f.id">
+                {{ f.niveau }} — {{ f.anneeAcademique }}
+              </option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-success w-100" (click)="consulterEtat()">
+              <i class="bi bi-search me-1"></i>Consulter
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="etatFinancier" class="mt-3">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card text-white bg-primary text-center p-3">
+            <h6>Total dû</h6>
+            <h4>{{ etatFinancier.montantTotal | number }} FCFA</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-success text-center p-3">
+            <h6>Total payé</h6>
+            <h4>{{ etatFinancier.montantPaye | number }} FCFA</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-warning text-center p-3">
+            <h6>Reste à payer</h6>
+            <h4>{{ etatFinancier.resteAPayer | number }} FCFA</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white text-center p-3"
+               [ngClass]="{
+                 'bg-success': etatFinancier.statut === 'A_JOUR',
+                 'bg-warning': etatFinancier.statut === 'PARTIEL',
+                 'bg-danger':  etatFinancier.statut === 'NON_PAYE'
+               }">
+            <h6>Statut</h6>
+            <h4>{{ etatFinancier.statut }}</h4>
+          </div>
+        </div>
+      </div>
+
+      <table class="table table-bordered">
+        <thead class="table-success">
+          <tr><th>Tranche</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Échéance</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of etatFinancier.tranches">
+            <td>Tranche {{ t.numero }}</td>
+            <td>{{ t.montantDu | number }} FCFA</td>
+            <td>{{ t.montantPaye | number }} FCFA</td>
+            <td>{{ t.resteATrancher | number }} FCFA</td>
+            <td>{{ t.dateEcheance }}</td>
+            <td>
+              <span class="badge"
+                    [ngClass]="{
+                      'bg-success': t.statutTranche==='SOLDEE',
+                      'bg-warning text-dark': t.statutTranche==='PARTIELLE',
+                      'bg-danger': t.statutTranche==='IMPAYEE'
+                    }">
+                {{ t.statutTranche }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

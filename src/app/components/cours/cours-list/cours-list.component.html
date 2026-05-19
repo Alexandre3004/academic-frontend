@@ -1,0 +1,102 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-journal-bookmark me-2 text-primary"></i>Cours</h2>
+    <button class="btn btn-primary" (click)="nouveauForm()">
+      <i class="bi bi-plus-circle me-1"></i>Nouveau Cours
+    </button>
+  </div>
+
+  <div *ngIf="succes" class="alert alert-success alert-dismissible">
+    {{ succes }}<button type="button" class="btn-close" (click)="succes=''"></button>
+  </div>
+  <div *ngIf="erreur" class="alert alert-danger alert-dismissible">
+    {{ erreur }}<button type="button" class="btn-close" (click)="erreur=''"></button>
+  </div>
+
+  <div *ngIf="showForm" class="card mb-4 border-primary">
+    <div class="card-header bg-primary text-white">
+      {{ editMode ? 'Modifier le cours' : 'Nouveau cours' }}
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label fw-bold">Code *</label>
+          <input type="text" class="form-control" [(ngModel)]="form.code"
+                 [disabled]="editMode" placeholder="Ex: INFO301">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-bold">Intitulé *</label>
+          <input type="text" class="form-control" [(ngModel)]="form.intitule"
+                 placeholder="Ex: Algorithmique Avancée">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Volume horaire</label>
+          <input type="number" class="form-control" [(ngModel)]="form.volumeHoraire">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Semestre</label>
+          <select class="form-select" [(ngModel)]="form.semestre">
+            <option value="">--</option>
+            <option value="S1">S1</option>
+            <option value="S2">S2</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Niveau</label>
+          <input type="text" class="form-control" [(ngModel)]="form.niveau"
+                 placeholder="Ex: Licence 3">
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-success" (click)="sauvegarder()">
+          <i class="bi bi-save me-1"></i>Sauvegarder
+        </button>
+        <button class="btn btn-secondary" (click)="annuler()">
+          <i class="bi bi-x-circle me-1"></i>Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="!loading" class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover table-striped mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th><th>Code</th><th>Intitulé</th>
+            <th>Volume</th><th>Niveau</th><th>Semestre</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of cours">
+            <td>{{ c.id }}</td>
+            <td><span class="badge bg-primary">{{ c.code }}</span></td>
+            <td class="fw-bold">{{ c.intitule }}</td>
+            <td>{{ c.volumeHoraire ? c.volumeHoraire + 'h' : '—' }}</td>
+            <td>{{ c.niveau || '—' }}</td>
+            <td>{{ c.semestre || '—' }}</td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-warning me-1" (click)="editerForm(c)">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="supprimer(c.id!)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="cours.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun cours enregistré
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-muted">Total : {{ cours.length }} cours</div>
+  </div>
+</div>

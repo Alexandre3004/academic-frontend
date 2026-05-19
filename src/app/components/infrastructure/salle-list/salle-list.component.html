@@ -1,0 +1,95 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-door-open me-2 text-primary"></i>Salles</h2>
+    <button class="btn btn-primary" (click)="nouveauForm()">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle Salle
+    </button>
+  </div>
+
+  <div *ngIf="succes" class="alert alert-success alert-dismissible">
+    {{ succes }}<button type="button" class="btn-close" (click)="succes=''"></button>
+  </div>
+  <div *ngIf="erreur" class="alert alert-danger alert-dismissible">
+    {{ erreur }}<button type="button" class="btn-close" (click)="erreur=''"></button>
+  </div>
+
+  <div *ngIf="showForm" class="card mb-4 border-primary">
+    <div class="card-header bg-primary text-white">Nouvelle salle</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label fw-bold">Code *</label>
+          <input type="text" class="form-control" [(ngModel)]="form.code" placeholder="Ex: A101">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold">Capacité *</label>
+          <input type="number" class="form-control" [(ngModel)]="form.capacite">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold">Type *</label>
+          <select class="form-select" [(ngModel)]="form.type">
+            <option value="">-- Choisir --</option>
+            <option value="COURS">COURS</option>
+            <option value="TD">TD</option>
+            <option value="TP">TP</option>
+            <option value="AMPHI">AMPHI</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold">ID Étage *</label>
+          <input type="number" class="form-control" [(ngModel)]="form.etageId">
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-success" (click)="sauvegarder()">
+          <i class="bi bi-save me-1"></i>Sauvegarder
+        </button>
+        <button class="btn btn-secondary" (click)="annuler()">
+          <i class="bi bi-x-circle me-1"></i>Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="!loading" class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover table-striped mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th><th>Code</th><th>Type</th>
+            <th>Capacité</th><th>Disponible</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of salles">
+            <td>{{ s.id }}</td>
+            <td><span class="badge bg-dark">{{ s.code }}</span></td>
+            <td><span class="badge bg-info text-dark">{{ s.type }}</span></td>
+            <td>{{ s.capacite }} places</td>
+            <td>
+              <span class="badge" [ngClass]="s.disponible ? 'bg-success' : 'bg-danger'">
+                {{ s.disponible ? 'Disponible' : 'Occupée' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-danger" (click)="supprimer(s.id!)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="salles.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune salle enregistrée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-muted">Total : {{ salles.length }} salle(s)</div>
+  </div>
+</div>

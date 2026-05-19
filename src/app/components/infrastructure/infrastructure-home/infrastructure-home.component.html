@@ -1,0 +1,190 @@
+<div class="container-fluid">
+  <h2 class="mb-4"><i class="bi bi-buildings me-2 text-primary"></i>Infrastructure</h2>
+
+  <div *ngIf="succes" class="alert alert-success alert-dismissible">
+    {{ succes }}<button type="button" class="btn-close" (click)="succes=''"></button>
+  </div>
+  <div *ngIf="erreur" class="alert alert-danger alert-dismissible">
+    {{ erreur }}<button type="button" class="btn-close" (click)="erreur=''"></button>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── BÂTIMENTS ── -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-building me-2"></i>Bâtiments</span>
+          <button class="btn btn-sm btn-light" (click)="showBatForm=!showBatForm; batForm={nom:'',adresse:'',description:''}">
+            <i class="bi bi-plus-circle"></i>
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="showBatForm" class="p-3 bg-light border-bottom">
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Nom *</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="batForm.nom" placeholder="Ex: Bâtiment A">
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Adresse</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="batForm.adresse">
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm" (click)="saveBatiment()">
+                <i class="bi bi-save me-1"></i>Créer
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="showBatForm=false">Annuler</button>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let b of batiments" class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-building text-primary me-2"></i>
+                <strong>{{ b.nom }}</strong>
+                <small class="text-muted d-block">{{ b.adresse || 'Pas d\'adresse' }}</small>
+              </div>
+              <div>
+                <span class="badge bg-primary rounded-pill me-2">ID: {{ b.id }}</span>
+                <button class="btn btn-sm btn-danger" (click)="deleteBatiment(b.id!)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </li>
+            <li *ngIf="batiments.length === 0" class="list-group-item text-center text-muted py-4">
+              <i class="bi bi-inbox d-block fs-4 mb-1"></i>Aucun bâtiment
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer text-muted small">Total : {{ batiments.length }}</div>
+      </div>
+    </div>
+
+    <!-- ── ÉTAGES ── -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-layers me-2"></i>Étages</span>
+          <button class="btn btn-sm btn-light" (click)="showEtForm=!showEtForm; etForm={numero:0,description:'',batimentId:0}">
+            <i class="bi bi-plus-circle"></i>
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="showEtForm" class="p-3 bg-light border-bottom">
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Bâtiment *</label>
+              <select class="form-select form-select-sm" [(ngModel)]="etForm.batimentId">
+                <option value="0">-- Choisir --</option>
+                <option *ngFor="let b of batiments" [value]="b.id">{{ b.nom }} (ID: {{ b.id }})</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Numéro *</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="etForm.numero" placeholder="0=RDC">
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Description</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="etForm.description" placeholder="Ex: Rez-de-chaussée">
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm" (click)="saveEtage()">
+                <i class="bi bi-save me-1"></i>Créer
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="showEtForm=false">Annuler</button>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let e of etages" class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-layers text-info me-2"></i>
+                <strong>Étage {{ e.numero }}</strong>
+                <small class="text-muted d-block">{{ getBatimentNom(e.batimentId) }}</small>
+              </div>
+              <div>
+                <span class="badge bg-info rounded-pill me-2">ID: {{ e.id }}</span>
+                <button class="btn btn-sm btn-danger" (click)="deleteEtage(e.id!)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </li>
+            <li *ngIf="etages.length === 0" class="list-group-item text-center text-muted py-4">
+              <i class="bi bi-inbox d-block fs-4 mb-1"></i>Aucun étage
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer text-muted small">Total : {{ etages.length }}</div>
+      </div>
+    </div>
+
+    <!-- ── SALLES ── -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-door-open me-2"></i>Salles</span>
+          <button class="btn btn-sm btn-light" (click)="showSalForm=!showSalForm; salForm={code:'',capacite:0,type:'COURS',etageId:0}">
+            <i class="bi bi-plus-circle"></i>
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="showSalForm" class="p-3 bg-light border-bottom">
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Étage *</label>
+              <select class="form-select form-select-sm" [(ngModel)]="salForm.etageId">
+                <option value="0">-- Choisir --</option>
+                <option *ngFor="let e of etages" [value]="e.id">
+                  Étage {{ e.numero }} — {{ getBatimentNom(e.batimentId) }} (ID: {{ e.id }})
+                </option>
+              </select>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label fw-bold small">Code *</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="salForm.code" placeholder="A101">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold small">Capacité *</label>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="salForm.capacite">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold small">Type *</label>
+              <select class="form-select form-select-sm" [(ngModel)]="salForm.type">
+                <option value="COURS">COURS</option>
+                <option value="TD">TD</option>
+                <option value="TP">TP</option>
+                <option value="AMPHI">AMPHI</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm" (click)="saveSalle()">
+                <i class="bi bi-save me-1"></i>Créer
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="showSalForm=false">Annuler</button>
+            </div>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let s of salles" class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-door-open text-success me-2"></i>
+                <strong>{{ s.code }}</strong>
+                <small class="text-muted d-block">{{ s.type }} · {{ s.capacite }} places · {{ getEtageNum(s.etageId) }}</small>
+              </div>
+              <div>
+                <span class="badge me-1" [ngClass]="s.disponible ? 'bg-success' : 'bg-danger'">
+                  {{ s.disponible ? 'Libre' : 'Occupée' }}
+                </span>
+                <button class="btn btn-sm btn-danger" (click)="deleteSalle(s.id!)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </li>
+            <li *ngIf="salles.length === 0" class="list-group-item text-center text-muted py-4">
+              <i class="bi bi-inbox d-block fs-4 mb-1"></i>Aucune salle
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer text-muted small">Total : {{ salles.length }}</div>
+      </div>
+    </div>
+
+  </div>
+</div>
